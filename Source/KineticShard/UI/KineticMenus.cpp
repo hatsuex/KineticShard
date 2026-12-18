@@ -256,7 +256,7 @@ TSharedRef<SWidget> SKineticMenus::BuildMainMenu()
 	];
 	LeftCol->AddSlot().AutoHeight()
 	[
-		MenuButton(FText::FromString(TEXT("TRAINING  /  E\u011E\u0130T\u0130M")), LOCTEXT("TrainingKey", "START HERE"), [this]() { if (AKineticGameMode* GM = GetGM()) { GM->bArenaSelectOpen = false; GM->StartTraining(); } })
+		MenuButton(LOCTEXT("Training", "TRAINING"), LOCTEXT("TrainingKey", "START HERE"), [this]() { if (AKineticGameMode* GM = GetGM()) { GM->bArenaSelectOpen = false; GM->StartTraining(); } })
 	];
 	LeftCol->AddSlot().AutoHeight()
 	[
@@ -476,11 +476,11 @@ TSharedRef<SWidget> SKineticMenus::BuildBestTimes()
 
 	// Lifetime stats.
 	TSharedRef<SVerticalBox> Side = SNew(SVerticalBox);
-	Side->AddSlot().AutoHeight().Padding(FMargin(0.f, 0.f, 0.f, 10.f))
+	Side->AddSlot().AutoHeight().Padding(FMargin(0.f, 0.f, 0.f, 22.f))
 	[
 		SNew(STextBlock).Text(LOCTEXT("StatsTitle", "STATS")).Font(Font(20)).ColorAndOpacity(MWhite)
 	];
-	Side->AddSlot().AutoHeight().Padding(FMargin(0.f, 0.f, 0.f, 22.f))
+	Side->AddSlot().AutoHeight().Padding(FMargin(0.f, 12.f, 0.f, 22.f))
 	[
 		SNew(STextBlock).Font(Font(12, "Regular")).ColorAndOpacity(MWhite).LineHeightPercentage(1.25f)
 		.Text_Lambda([this]()
@@ -611,7 +611,7 @@ TSharedRef<SWidget> SKineticMenus::BuildDraftCard(int32 Index)
 						SNew(SImage).Image(&WhiteBrush).ColorAndOpacity_Lambda([GetDef]() { const FUpgradeDef* D = GetDef(); return FSlateColor(D ? D->Color : MDim); })
 					]
 				]
-				+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(26.f, 16.f, 26.f, 0.f))
+				+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(32.f, 16.f, 30.f, 0.f))
 				[
 					SNew(SHorizontalBox)
 					+ SHorizontalBox::Slot().FillWidth(1.f)
@@ -868,26 +868,26 @@ TSharedRef<SWidget> SKineticMenus::BuildSettingsColumn()
 		+ SVerticalBox::Slot().AutoHeight()
 		[
 			SettingSlider(
-				[this, Pct]() { const UKineticSaveGame* S = GetSave(); return FString::Printf(TEXT("MASTER VOLUME   %d%%"), Pct(S ? S->MasterVolume : 1.f)); },
-				[this]() { const UKineticSaveGame* S = GetSave(); return S ? S->MasterVolume : 1.f; },
+				[this, Pct]() { const UKineticSaveGame* S = GetSave(); return FString::Printf(TEXT("MASTER VOLUME   %d%%"), Pct(S ? S->MasterVolume : 0.75f)); },
+				[this]() { const UKineticSaveGame* S = GetSave(); return S ? S->MasterVolume : 0.75f; },
 				[this](float V) { if (UKineticSaveGame* S = GetSave()) { S->MasterVolume = V; } },
-				[this]() { if (UKineticSaveGame* S = GetSave()) { S->MasterVolume = 1.f; } })
+				[this]() { if (UKineticSaveGame* S = GetSave()) { S->MasterVolume = 0.75f; } })
 		]
 		+ SVerticalBox::Slot().AutoHeight()
 		[
 			SettingSlider(
-				[this, Pct]() { const UKineticSaveGame* S = GetSave(); return FString::Printf(TEXT("SFX VOLUME   %d%%"), Pct(S ? S->SfxVolume : 1.f)); },
-				[this]() { const UKineticSaveGame* S = GetSave(); return S ? S->SfxVolume : 1.f; },
+				[this, Pct]() { const UKineticSaveGame* S = GetSave(); return FString::Printf(TEXT("SFX VOLUME   %d%%"), Pct(S ? S->SfxVolume : 0.80f)); },
+				[this]() { const UKineticSaveGame* S = GetSave(); return S ? S->SfxVolume : 0.80f; },
 				[this](float V) { if (UKineticSaveGame* S = GetSave()) { S->SfxVolume = V; } },
-				[this]() { if (UKineticSaveGame* S = GetSave()) { S->SfxVolume = 1.f; } })
+				[this]() { if (UKineticSaveGame* S = GetSave()) { S->SfxVolume = 0.80f; } })
 		]
 		+ SVerticalBox::Slot().AutoHeight()
 		[
 			SettingSlider(
-				[this, Pct]() { const UKineticSaveGame* S = GetSave(); return FString::Printf(TEXT("MUSIC VOLUME   %d%%"), Pct(S ? S->MusicVolume : 0.7f)); },
-				[this]() { const UKineticSaveGame* S = GetSave(); return S ? S->MusicVolume : 0.7f; },
+				[this, Pct]() { const UKineticSaveGame* S = GetSave(); return FString::Printf(TEXT("MUSIC VOLUME   %d%%"), Pct(S ? S->MusicVolume : 0.55f)); },
+				[this]() { const UKineticSaveGame* S = GetSave(); return S ? S->MusicVolume : 0.55f; },
 				[this](float V) { if (UKineticSaveGame* S = GetSave()) { S->MusicVolume = V; } },
-				[this]() { if (UKineticSaveGame* S = GetSave()) { S->MusicVolume = 0.7f; } })
+				[this]() { if (UKineticSaveGame* S = GetSave()) { S->MusicVolume = 0.55f; } })
 		]
 		+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0.f, 16.f, 0.f, 0.f))
 		[

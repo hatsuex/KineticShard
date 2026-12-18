@@ -581,7 +581,7 @@ void AArenaManager::BuildGeometry(const FArenaLayout& Layout)
 		ArenaRadius = FMath::Max(2000.f, Bounds.GetExtent().Size2D());
 	}
 
-	// Frame the spawn launch threshold with SM_ArenaArchway_6m (opening along Y -> Yaw + 90 aligns with SpawnYaw)
+	// Frame the rear launch threshold with SM_ArenaArchway_6m (behind the player so the forward sky and timer stay clear)
 	// and flanking decorative SM_RampSlope_4m brutalist side-aprons outside the player's run lane.
 	const FRotator SpawnRot(0.f, Layout.SpawnYaw, 0.f);
 	const FVector SpawnFwd = SpawnRot.Vector();
@@ -589,29 +589,30 @@ void AArenaManager::BuildGeometry(const FArenaLayout& Layout)
 	const FVector SpawnDeck(Layout.PlayerSpawn.X, Layout.PlayerSpawn.Y, Layout.PlayerSpawn.Z - 100.f);
 	if (IsValid(ISMModArchway))
 	{
-		const FVector ArchPos = SpawnDeck + SpawnFwd * 70.f;
+		const FVector ArchPos = SpawnDeck - SpawnFwd * 160.f;
 		const FQuat ArchRot = FRotator(0.f, Layout.SpawnYaw + 90.f, 0.f).Quaternion();
-		ISMModArchway->AddInstance(FTransform(ArchRot, ArchPos, FVector(1.18f, 0.95f, 1.04f)), true);
+		ISMModArchway->AddInstance(FTransform(ArchRot, ArchPos, FVector(1.18f, 0.95f, 1.08f)), true);
 	}
 	if (IsValid(ISMModRamp))
 	{
 		// Flanking sloped architectural wing buttresses hugging left/right outer edges of the archway (non-blocking).
 		for (int32 Side = -1; Side <= 1; Side += 2)
 		{
-			const FVector WingPos = SpawnDeck + SpawnFwd * 70.f + SpawnRight * (Side * 465.f);
+			const FVector WingPos = SpawnDeck - SpawnFwd * 160.f + SpawnRight * (Side * 465.f);
 			const FQuat WingRot = FRotator(0.f, Layout.SpawnYaw + (Side > 0 ? 180.f : 0.f), 0.f).Quaternion();
 			ISMModRamp->AddInstance(FTransform(WingRot, WingPos, FVector(0.65f, 0.55f, 0.72f)), true);
 		}
 	}
 
-	// Brutalist industrial floor stencil decals: Sector 01-08 / BOSS near launch threshold + speedrun arrows.
+	// Brutalist industrial floor stencil decals: Sector 01-08 / BOSS ahead of launch threshold + speedrun arrows.
+	// Pushed forward so the stencil sits cleanly ahead of the bottom-centre Katana/Blink HUD icons.
 	// In UE5 UDecalComponent, +X projects into the surface and -Y is texture top (+Z is texture right).
 	const FRotator FloorDecalRot = FRotationMatrix::MakeFromXY(FVector::DownVector, -SpawnFwd).Rotator();
-	AddArenaDecal(SpawnDeck + SpawnFwd * 310.f, FloorDecalRot, FVector(60.f, 165.f, 165.f),
+	AddArenaDecal(SpawnDeck + SpawnFwd * 440.f, FloorDecalRot, FVector(60.f, 145.f, 145.f),
 		KineticVisuals::SectorDecalPathForArena(LayoutIndex, Layout.bBoss), Layout.bBoss ? 0.65f : 0.42f, 0.92f);
 	if (!Layout.bBoss)
 	{
-		AddArenaDecal(SpawnDeck + SpawnFwd * 560.f, FloorDecalRot, FVector(60.f, 105.f, 105.f),
+		AddArenaDecal(SpawnDeck + SpawnFwd * 665.f, FloorDecalRot, FVector(60.f, 100.f, 100.f),
 			TEXT("/Game/Textures/Decals/T_Decal_GuideArrow_Triple.T_Decal_GuideArrow_Triple"), 0.5f, 0.85f);
 	}
 

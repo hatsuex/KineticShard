@@ -44,9 +44,9 @@ public:
 	UPROPERTY() float BaseFOV = 90.f;
 	/** 0..1 camera shake scale. */
 	UPROPERTY() float ShakeIntensity = 1.f;
-	UPROPERTY() float MasterVolume = 1.f;
-	UPROPERTY() float SfxVolume = 1.f;
-	UPROPERTY() float MusicVolume = 0.7f;
+	UPROPERTY() float MasterVolume = 0.75f;
+	UPROPERTY() float SfxVolume = 0.80f;
+	UPROPERTY() float MusicVolume = 0.55f;
 	UPROPERTY() bool bGhostEnabled = true;
 	/** Small FPS counter in the HUD corner (settings toggle). */
 	UPROPERTY() bool bShowFPS = false;

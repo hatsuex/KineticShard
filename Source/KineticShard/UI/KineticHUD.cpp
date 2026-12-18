@@ -312,7 +312,10 @@ void AKineticHUD::DrawHUD()
 void AKineticHUD::DrawGameplay(AKineticGameMode* GM, AKineticCharacter* Char)
 {
 	DrawVignette(Char, GM);
-	DrawTimer(GM);
+	if (GM->GetFlow() != EKineticFlow::Paused)
+	{
+		DrawTimer(GM);
+	}
 	if (!GM->GetTraining())
 	{
 		DrawEnemyCounter(GM);
@@ -839,7 +842,8 @@ void AKineticHUD::DrawCenterMessages(AKineticGameMode* GM, AKineticCharacter* Ch
 		Text(TEXT("WASD MOVE   SPACE JUMP x2   CTRL SLIDE   LMB SLASH / DEFLECT   V THROW   E BLINK   SHIFT SENSORY   F CARD   RMB SACRIFICE   Q SWITCH   R RESET   ESC PAUSE"),
 			ScreenW * 0.5f, ScreenH - 34.f, Font(11), FLinearColor(1.f, 1.f, 1.f, 0.55f), 0.5f);
 	}
-	if (!Arena->IsTimerRunning() && Char->IsAlive() && !Char->HasMovedThisAttempt())
+	const ATrainingDirector* Train = GM->GetTraining();
+	if (!Arena->IsTimerRunning() && Char->IsAlive() && !Char->HasMovedThisAttempt() && !(Train && Train->IsComplete()))
 	{
 		const float Blink = 0.5f + 0.5f * FMath::Sin(GetWorld()->GetRealTimeSeconds() * 4.f);
 		Text(TEXT("MOVE TO START"), ScreenW * 0.5f, ScreenH * 0.5f + 120.f, Font(13), FLinearColor(1.f, 1.f, 1.f, 0.35f + 0.4f * Blink), 0.5f);
@@ -1190,6 +1194,10 @@ void AKineticHUD::DrawBossGuide(AArchitectBossEnemy* Boss)
 			}
 			const float SX = S.X / UIScale;
 			const float SY = S.Y / UIScale;
+			if (SX < 24.f || SX > ScreenW - 24.f || SY < 155.f || SY > ScreenH - 40.f)
+			{
+				continue;
+			}
 			const bool bStuck = It->HasKatana();
 			const float Pulse = 0.65f + 0.35f * FMath::Sin(Now * 7.f);
 			const float R = 34.f + 6.f * Pulse;
@@ -1203,7 +1211,8 @@ void AKineticHUD::DrawBossGuide(AArchitectBossEnemy* Boss)
 				const FVector2D Dir(FMath::Cos(Ang), FMath::Sin(Ang));
 				Line(SX + Dir.X * D, SY + Dir.Y * D, SX + Dir.X * (D - 14.f), SY + Dir.Y * (D - 14.f), 3.f, C);
 			}
-			Text(bStuck ? TEXT("BLINK  [E]") : TEXT("THROW  [V]"), SX, SY + D + 6.f, Font(13), C, 0.5f);
+			const float LabelY = FMath::Max(SY + D + 6.f, 172.f);
+			Text(bStuck ? TEXT("BLINK  [E]") : TEXT("THROW  [V]"), SX, LabelY, Font(13), C, 0.5f);
 		}
 	}
 }

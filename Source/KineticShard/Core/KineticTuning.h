@@ -30,11 +30,12 @@ namespace KineticTuning
 	constexpr float ThrowSpeed = 5200.f;          // cm/s outbound
 	constexpr float ThrowMaxDistance = 3000.f;    // auto-recall after this far without hitting anything (no endless sniping)
 	constexpr float ThrowCooldownTime = 2.0f;     // after a recall / missed throw returns (not after a blink; slash / deflect kill resets it)
-	constexpr float AbilityHeldSize = 6.5f;       // left-hand ability object bounding radius (cm, camera space)
-	constexpr float AbilityHoverHeight = 12.f;     // Prism / Vortex / Surge float this high above the palm
+	constexpr float AbilityHeldSize = 7.2f;       // left-hand ability object bounding radius (cm, camera space)
+	constexpr float AbilityHoverHeight = 9.5f;     // Prism / Vortex float above the visible left palm
+	constexpr float AbilityHoverScale = 0.80f;     // slightly tighter scale for hovering orbs so speedometer stays clear
 	constexpr float AbilitySpinDegPerSec = 70.f;
 	constexpr float AbilityKickDistance = 9.f;     // forward thrust of the object on F / RMB
-	constexpr float AbilityGripYaw = 10.f;         // gripped objects: muzzle / blade forward, slightly inward
+	constexpr float AbilityGripYaw = -80.f;        // Blender -Y -> UE +Y: rotate -80 deg so muzzle / blade aims forward & slightly inward
 	constexpr float ThrowHitWidth = 110.f;        // kill radius around the blade path
 	constexpr float ThrowSpinDegPerSec = 1800.f;
 	constexpr float RecallSpeed = 6200.f;         // cm/s return (accelerates up to x1.4)

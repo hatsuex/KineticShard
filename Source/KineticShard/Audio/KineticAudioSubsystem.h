@@ -111,9 +111,9 @@ private:
 
 	TArray<TPair<uint8, TWeakObjectPtr<UAudioComponent>>> WorldLoops;
 	FName CurrentTrack = NAME_None;
-	float MasterVolume = 1.f;
-	float SfxVolume = 1.f;
-	float MusicVolume = 0.7f;
+	float MasterVolume = 0.75f;
+	float SfxVolume = 0.80f;
+	float MusicVolume = 0.55f;
 	TArray<double> LastPlayTime;
 	TArray<int32> LastVariantIndex;
 };

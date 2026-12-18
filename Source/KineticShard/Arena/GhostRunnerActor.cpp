@@ -6,6 +6,8 @@
 #include "Components/StaticMeshComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
+#include "GameFramework/Pawn.h"
 
 AGhostRunnerActor::AGhostRunnerActor()
 {
@@ -75,10 +77,10 @@ void AGhostRunnerActor::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 	const AArenaManager* A = Arena.Get();
 	const AKineticGameMode* GM = GetWorld() ? GetWorld()->GetAuthGameMode<AKineticGameMode>() : nullptr;
-	const bool bVisible = A && GM && (GM->GetFlow() == EKineticFlow::Playing || GM->GetFlow() == EKineticFlow::Dying || GM->GetFlow() == EKineticFlow::Paused);
-	SetActorHiddenInGame(!bVisible);
+	const bool bVisible = A && GM && A->IsTimerRunning() && (GM->GetFlow() == EKineticFlow::Playing || GM->GetFlow() == EKineticFlow::Dying || GM->GetFlow() == EKineticFlow::Paused);
 	if (!bVisible)
 	{
+		SetActorHiddenInGame(true);
 		return;
 	}
 	const float T = A->GetArenaTime();
@@ -86,12 +88,28 @@ void AGhostRunnerActor::Tick(float DeltaSeconds)
 	FVector2D V;
 	if (!Sample(T, P, V))
 	{
+		SetActorHiddenInGame(true);
 		return;
 	}
 	SetActorLocationAndRotation(P, FRotator(0.f, V.X, 0.f));
+	// Fade out when overlapping the player's own camera so the ghost never blocks first-person sightlines.
+	float ProximityFade = 1.f;
+	if (const APlayerController* PC = GetWorld()->GetFirstPlayerController())
+	{
+		if (const APawn* Pawn = PC->GetPawn())
+		{
+			const float Dist = FVector::Dist(P, Pawn->GetActorLocation());
+			ProximityFade = FMath::Clamp((Dist - 85.f) / 115.f, 0.f, 1.f);
+		}
+	}
+	SetActorHiddenInGame(ProximityFade <= 0.01f);
+	if (ProximityFade <= 0.01f)
+	{
+		return;
+	}
 	// Finished: fade out after the recorded time; flicker while running.
 	const float Done = T > Track.Time ? FMath::Clamp(1.f - (T - Track.Time) / 0.6f, 0.f, 1.f) : 1.f;
 	const float Flicker = 0.85f + 0.15f * FMath::Sin(GetWorld()->GetRealTimeSeconds() * 23.f);
-	KineticVisuals::SetOpacity(BodyMID, KineticTuning::GhostOpacity * Done * Flicker);
-	KineticVisuals::SetOpacity(EdgeMID, KineticTuning::GhostOpacity * 2.f * Done * Flicker);
+	KineticVisuals::SetOpacity(BodyMID, KineticTuning::GhostOpacity * Done * Flicker * ProximityFade);
+	KineticVisuals::SetOpacity(EdgeMID, KineticTuning::GhostOpacity * 2.f * Done * Flicker * ProximityFade);
 }

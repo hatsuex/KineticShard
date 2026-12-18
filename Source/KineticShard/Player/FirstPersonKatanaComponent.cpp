@@ -157,7 +157,7 @@ void UFirstPersonKatanaComponent::BuildMesh()
 			LeftHandRoot = NewObject<USceneComponent>(Owner, TEXT("LeftHandRoot"));
 			LeftHandRoot->SetupAttachment(CameraParent);
 			LeftHandRoot->SetMobility(EComponentMobility::Movable);
-			LeftHandRoot->SetRelativeLocation(FVector(36.f, -31.f, -26.f));
+			LeftHandRoot->SetRelativeLocation(FVector(35.f, -24.f, -18.5f));
 			LeftHandRoot->RegisterComponent();
 			Owner->AddInstanceComponent(LeftHandRoot);
 
@@ -222,6 +222,12 @@ void UFirstPersonKatanaComponent::BuildMesh()
 				if (Comp)
 				{
 					FCyberMaterialOverrides Ov;
+					Ov.DarkMetal = KineticVisuals::GetPBRMaterial(EKineticPBR::CarbonMetal);
+					if (!Ov.DarkMetal)
+					{
+						Ov.DarkMetal = Steel;
+					}
+					Ov.Rubber = Wrap;
 					Ov.EmissiveDefault = HeldCardMID;
 					KineticVisuals::ApplyCyberMaterials(Comp, Owner, Ov);
 					Comp->SetOnlyOwnerSee(true);
@@ -633,9 +639,9 @@ void UFirstPersonKatanaComponent::UpdateAnimation(float RealDelta, float GameDel
 		const float FlourishKick = (FlourishTime >= 0.f) ? FMath::Sin(FMath::Clamp(FlourishTime / 0.25f, 0.f, 1.f) * PI) : 0.f;
 		const float UnarmedRaise = bArmed ? 0.f : 1.f;
 		const FVector TargetLoc(
-			36.f + FlourishKick * 8.f + UnarmedRaise * 4.f,
-			-31.f + BobX + LookLag.X * 0.45f + FlourishKick * 6.f + UnarmedRaise * 5.f,
-			-26.f + BobZ - LookLag.Y * 0.4f + FlourishKick * 5.f + UnarmedRaise * 4.f);
+			35.f + FlourishKick * 8.f + UnarmedRaise * 4.f,
+			-24.f + BobX + LookLag.X * 0.45f + FlourishKick * 5.f + UnarmedRaise * 4.f,
+			-18.5f + BobZ - LookLag.Y * 0.4f + FlourishKick * 4.5f + UnarmedRaise * 3.5f);
 		const FRotator TargetRot(LookLag.Y * 0.45f + FlourishKick * 14.f, LookLag.X * 0.6f + FlourishKick * 10.f, 0.f);
 		LeftHandRoot->SetRelativeLocation(FMath::VInterpTo(LeftHandRoot->GetRelativeLocation(), TargetLoc, RealDelta, 16.f));
 		LeftHandRoot->SetRelativeRotation(FMath::RInterpTo(LeftHandRoot->GetRelativeRotation(), TargetRot, RealDelta, 16.f));
@@ -658,22 +664,28 @@ void UFirstPersonKatanaComponent::UpdateAnimation(float RealDelta, float GameDel
 			{
 				KineticVisuals::SetColor(HeldCardMID, KineticPalette::CardColor(Active));
 				KineticVisuals::SetStrength(HeldCardMID, 6.f + 2.5f * FMath::Sin(WorldTime * 5.f) + FlourishKick * 12.f);
-				const bool bGripped = Active == ECardType::Kunai || Active == ECardType::Scatter || Active == ECardType::Tether;
+				const bool bGripped = Active == ECardType::Kunai || Active == ECardType::Scatter || Active == ECardType::Surge || Active == ECardType::Tether;
 				const float Kick = FlourishKick * KineticTuning::AbilityKickDistance;
 				const float S = AbilityBaseScale.IsValidIndex(Idx) ? AbilityBaseScale[Idx] : 1.f;
 				if (bGripped)
 				{
-					// Held at a fixed angle in the grip, thrust forward on F / RMB.
-					Ability->SetRelativeLocation(FVector(8.f + Kick, 9.f, 11.f + 0.4f * FMath::Sin(WorldTime * 2.f)));
-					Ability->SetRelativeRotation(FRotator(-15.f - FlourishKick * 30.f, KineticTuning::AbilityGripYaw, 0.f)); // muzzle / blade pointing forward
-					Ability->SetRelativeScale3D(FVector(S));
+					// Held directly in the left cyber hand grip, aimed forward along the crosshair and thrust forward on F / RMB.
+					const FVector GripOffset = (Active == ECardType::Surge)
+						? FVector(1.5f + Kick, 0.5f, 0.8f)
+						: FVector(2.5f + Kick, 1.2f, 2.0f + 0.35f * FMath::Sin(WorldTime * 2.f));
+					const float GripScale = (Active == ECardType::Kunai) ? S * 1.12f : S;
+					const FQuat AlignFwd(FVector::UpVector, FMath::DegreesToRadians(KineticTuning::AbilityGripYaw));
+					const FQuat PitchTilt = FRotator(6.f - FlourishKick * 28.f, 0.f, 0.f).Quaternion();
+					Ability->SetRelativeLocation(GripOffset);
+					Ability->SetRelativeRotation((PitchTilt * AlignFwd).Rotator());
+					Ability->SetRelativeScale3D(FVector(GripScale));
 				}
 				else
 				{
-					// Energy object hovering and turning above the palm; pops forward and swells on F / RMB.
-					Ability->SetRelativeLocation(FVector(3.f + Kick, 5.f, KineticTuning::AbilityHoverHeight + 1.5f * FMath::Sin(WorldTime * 3.f)));
+					// Energy object hovering and turning above the visible open palm, clear of the bottom-left speedometer.
+					Ability->SetRelativeLocation(FVector(4.f + Kick, 5.5f, KineticTuning::AbilityHoverHeight + 1.2f * FMath::Sin(WorldTime * 3.f)));
 					Ability->SetRelativeRotation(FRotator(10.f * FMath::Sin(WorldTime * 1.3f), WorldTime * KineticTuning::AbilitySpinDegPerSec, 0.f));
-					Ability->SetRelativeScale3D(FVector(S * (1.f + 0.25f * FlourishKick)));
+					Ability->SetRelativeScale3D(FVector(S * KineticTuning::AbilityHoverScale * (1.f + 0.25f * FlourishKick)));
 				}
 			}
 			if (IsValid(HeldCardMesh) && IsValid(Ability))
