@@ -78,6 +78,8 @@ struct FArenaBlock
 	UPROPERTY() FVector Size = FVector(100.f);
 	UPROPERTY() EBlockType Type = EBlockType::Concrete;
 	UPROPERTY() float Yaw = 0.f;
+	/** Pitch tilt in degrees for sloped downhill/uphill speed ramps (positive tilts +X up, negative tilts +X down). */
+	UPROPERTY() float Pitch = 0.f;
 	/** Draw thin glowing trims around the top edges (platform readability). */
 	UPROPERTY() bool bEdgeTrim = true;
 };
@@ -171,6 +173,8 @@ struct FArenaLayout
 	UPROPERTY() TArray<FArenaLaserGate> LaserGates;
 	/** Floating crystal cubes the thrown katana sticks into (free blink + vertical pop). */
 	UPROPERTY() TArray<FVector> BlinkAnchors;
+	/** Decorative Brutalist archways (SM_ArenaArchway_6m) framing mid-track speed gates & skybridges. */
+	UPROPERTY() TArray<FTransform> Archways;
 	UPROPERTY() FArenaAtmosphere Atmosphere;
 	/** Boss arena: boss music, boss HUD, achievement checks. */
 	UPROPERTY() bool bBoss = false;

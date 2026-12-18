@@ -366,7 +366,7 @@ void AArenaManager::ClearGeometry()
 
 void AArenaManager::AddBlockInstances(const FArenaBlock& Block)
 {
-	const FQuat Rot = FRotator(0.f, Block.Yaw, 0.f).Quaternion();
+	const FQuat Rot = FRotator(Block.Pitch, Block.Yaw, 0.f).Quaternion();
 	const FTransform T(Rot, Block.Center, KineticVisuals::CubeScale(Block.Size));
 	const FVector H = Block.Size * 0.5f;
 
@@ -592,6 +592,10 @@ void AArenaManager::BuildGeometry(const FArenaLayout& Layout)
 		const FVector ArchPos = SpawnDeck - SpawnFwd * 160.f;
 		const FQuat ArchRot = FRotator(0.f, Layout.SpawnYaw + 90.f, 0.f).Quaternion();
 		ISMModArchway->AddInstance(FTransform(ArchRot, ArchPos, FVector(1.18f, 0.95f, 1.08f)), true);
+		for (const FTransform& ExtraArch : Layout.Archways)
+		{
+			ISMModArchway->AddInstance(ExtraArch, true);
+		}
 	}
 	if (IsValid(ISMModRamp))
 	{

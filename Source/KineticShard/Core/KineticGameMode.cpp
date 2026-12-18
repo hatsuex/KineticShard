@@ -1089,8 +1089,13 @@ void AKineticGameMode::AutomationTrainingStep(int32 Step)
 		}
 		break;
 	case 28:
-		// Simulated Blink-Strike arrival in front of the platform Sentinel.
-		Place(FVector(3300.f, -300.f, 360.f), 50.f, 0.f);
+		// Simulated Blink-Strike arrival in front of the first Sentinel in the arena.
+		for (TActorIterator<ASentinelEnemy> It(GetWorld()); It; ++It)
+		{
+			const FVector SLoc = It->GetActorLocation();
+			Place(SLoc + FVector(-480.f, -220.f, 40.f), 25.f, 0.f);
+			break;
+		}
 		if (AC)
 		{
 			AC->DebugMarkBlink();
@@ -1100,9 +1105,10 @@ void AKineticGameMode::AutomationTrainingStep(int32 Step)
 	case 30:
 		for (TActorIterator<ASentinelEnemy> It(GetWorld()); It; ++It)
 		{
-			if (FVector::Dist(It->GetActorLocation(), FVector(3750.f, 250.f, 300.f)) < 400.f)
+			if (AC && FVector::Dist(It->GetActorLocation(), AC->GetActorLocation()) < 850.f)
 			{
-				UE_LOG(LogKinetic, Log, TEXT("AutoTest: sentinel %.1fs after blink: aiming=%d player alive=%d"), Step == 29 ? 0.3f : 0.9f, It->IsTelegraphing() ? 1 : 0, (AC && AC->IsAlive()) ? 1 : 0);
+				UE_LOG(LogKinetic, Log, TEXT("AutoTest: sentinel %.1fs after blink: aiming=%d player alive=%d"), Step == 29 ? 0.3f : 0.9f, It->IsTelegraphing() ? 1 : 0, AC->IsAlive() ? 1 : 0);
+				break;
 			}
 		}
 		break;
