@@ -1,0 +1,71 @@
+# Unreal Engine generated folders (rebuilt automatically)
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+Build/
+Plugins/*/Binaries/
+Plugins/*/Intermediate/
+
+# Packaged builds / build outputs
+Packaged/
+Archive/
+*.apk
+*.aab
+*.obb
+*.ipa
+*.pak
+*.ucas
+*.utoc
+
+# IDE / solution files (regenerate with "Generate Visual Studio project files")
+.vs/
+.vscode/
+.idea/
+*.sln
+*.suo
+*.opensdf
+*.sdf
+*.VC.db
+*.VC.opendb
+*.vcxproj*
+*.xcodeproj
+*.xcworkspace
+
+# Compiled objects
+*.o
+*.pdb
+*.dll
+*.exe
+*.lib
+*.exp
+*.ilk
+
+# Signing keys and secrets: NEVER commit, back these up separately
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+.env
+*.env
+
+# Python cache
+__pycache__/
+*.pyc
+
+# OS junk
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Local-only notes / dev log (not published)
+DEVLOG.md
+*Notes/
+
+# Asset / build tools (local only)
+Tools/
+Tools/Blender/
+Tools/Audio/
+Assets_Staging/
